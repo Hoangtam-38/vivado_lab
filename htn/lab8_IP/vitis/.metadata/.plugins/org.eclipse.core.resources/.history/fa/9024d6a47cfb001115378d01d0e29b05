@@ -1,0 +1,173 @@
+/******************************************************************************
+* Copyright (C) 2009 - 2014 Xilinx, Inc.  All rights reserved.
+* SPDX-License-Identifier: MIT
+******************************************************************************/
+
+/*
+ * main.c: dieu khien DUTY 2 kenh cua Custom IP PWM_IP1 qua Switch,
+ * in trang thai/gia tri cap nhat ra AXI_UARTLITE_0 (9600 baud).
+ */
+
+#include <stdio.h>
+#include <stdint.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xil_io.h"
+#include "xparameters.h"
+#include "xgpio.h"
+#include "sleep.h"
+
+#define PWM_BASE          XPAR_PWM_IP1_0_S00_AXI_BASEADDR
+#define SW_GPIO_DEV       XPAR_AXI_GPIO_0_DEVICE_ID
+#define SW_GPIO_CHAN      1U
+
+/* Neu LED dung chung/rieng kenh 2 cua AXI_GPIO_0 thi doi LED_GPIO_CHAN thanh 2U */
+#define LED_GPIO_DEV      XPAR_AXI_GPIO_0_DEVICE_ID
+#define LED_GPIO_CHAN     1U
+
+/* Offset 4 thanh ghi 32-bit cua PWM_IP1_0 */
+#define REG_PWM0_PERIOD   0x00U
+#define REG_PWM0_DUTY     0x04U
+#define REG_PWM1_PERIOD   0x08U
+#define REG_PWM1_DUTY     0x0CU
+
+/* Gia tri mac dinh va buoc tang/giam duty */
+#define DEFAULT_PERIOD    0x00200000U   /* 2097152 chu ky */
+#define DEFAULT_DUTY0     0x00100000U   /* 1048576 (~50%) */
+#define DEFAULT_DUTY1     0x00080000U   /* 524288  (~25%) */
+#define STEP_DUTY         0x00010000U   /* 65536 moi lan dieu chinh */
+
+/* Mat na bit tren Switch (SW0: chon kenh, SW1: giam duty, SW2: tang duty) */
+#define SW_CH_SEL_MASK    0x01U
+#define SW_DEC_MASK       0x02U
+#define SW_INC_MASK       0x04U
+
+int main(void) {
+    init_platform();
+
+    XGpio sw_gpio;
+    XGpio led_gpio;
+    int sw_ok = 0;
+    int led_ok = 0;
+
+    uint32_t period0 = DEFAULT_PERIOD;
+    uint32_t duty0   = DEFAULT_DUTY0;
+    uint32_t period1 = DEFAULT_PERIOD;
+    uint32_t duty1   = DEFAULT_DUTY1;
+
+    uint32_t prev_sw = 0xFFFFFFFFU;
+
+    /* Khoi tao GPIO Switch (input) va GPIO LED (output neu dung rieng) */
+    if (XGpio_Initialize(&sw_gpio, SW_GPIO_DEV) == XST_SUCCESS) {
+        XGpio_SetDataDirection(&sw_gpio, SW_GPIO_CHAN, 0xFFFFFFFFU);
+        sw_ok = 1;
+    }
+
+    if (LED_GPIO_DEV != SW_GPIO_DEV || LED_GPIO_CHAN != SW_GPIO_CHAN) {
+        if (XGpio_Initialize(&led_gpio, LED_GPIO_DEV) == XST_SUCCESS) {
+            XGpio_SetDataDirection(&led_gpio, LED_GPIO_CHAN, 0x00000000U);
+            XGpio_DiscreteWrite(&led_gpio, LED_GPIO_CHAN, 0x0U);
+            led_ok = 1;
+        }
+    }
+
+    /* Ghi gia tri khoi tao cho ca 2 kenh PWM */
+    Xil_Out32(PWM_BASE + REG_PWM0_PERIOD, period0);
+    Xil_Out32(PWM_BASE + REG_PWM0_DUTY,   duty0);
+    Xil_Out32(PWM_BASE + REG_PWM1_PERIOD, period1);
+    Xil_Out32(PWM_BASE + REG_PWM1_DUTY,   duty1);
+
+    xil_printf("\r\n=== DIEU KHIEN DUTY PWM_IP1 BANG SWITCH (UART 9600) ===\r\n");
+    xil_printf("SW0: 0=PWM_0, 1=PWM_1 | SW1: Giam DUTY | SW2: Tang DUTY\r\n");
+    xil_printf("PWM_0: PERIOD=%u, DUTY=%u | PWM_1: PERIOD=%u, DUTY=%u\r\n",
+               Xil_In32(PWM_BASE + REG_PWM0_PERIOD),
+               Xil_In32(PWM_BASE + REG_PWM0_DUTY),
+               Xil_In32(PWM_BASE + REG_PWM1_PERIOD),
+               Xil_In32(PWM_BASE + REG_PWM1_DUTY));
+
+    while (1) {
+        uint32_t sw_val = sw_ok ? XGpio_DiscreteRead(&sw_gpio, SW_GPIO_CHAN) : 0U;
+        uint32_t ctrl_bits = sw_val & (SW_CH_SEL_MASK | SW_DEC_MASK | SW_INC_MASK);
+
+        if (ctrl_bits != prev_sw) {
+            uint32_t ch = ctrl_bits & SW_CH_SEL_MASK;
+            uint32_t dec_en = ctrl_bits & SW_DEC_MASK;
+            uint32_t inc_en = ctrl_bits & SW_INC_MASK;
+            int updated = 0;
+
+            if (ch == 0U) {
+                /* Dieu chinh DUTY kenh PWM_0 */
+                if (inc_en) {
+                    if (duty0 + STEP_DUTY <= period0) {
+                        duty0 += STEP_DUTY;
+                    } else {
+                        duty0 = period0;
+                    }
+                    updated = 1;
+                }
+                if (dec_en) {
+                    if (duty0 >= STEP_DUTY) {
+                        duty0 -= STEP_DUTY;
+                    } else {
+                        duty0 = 0U;
+                    }
+                    updated = 1;
+                }
+
+                Xil_Out32(PWM_BASE + REG_PWM0_DUTY, duty0);
+                uint32_t rd_duty0 = Xil_In32(PWM_BASE + REG_PWM0_DUTY);
+
+                if (led_ok) {
+                    XGpio_DiscreteWrite(&led_gpio, LED_GPIO_CHAN, (u32)(rd_duty0 & 0x0FU));
+                }
+
+                if (updated) {
+                    xil_printf("[PWM_0] SW=0x%02X | DUTY = 0x%08X (%u) / PERIOD = %u\r\n",
+                               (u32)ctrl_bits, rd_duty0, rd_duty0, period0);
+                } else {
+                    xil_printf("[CHON PWM_0] SW=0x%02X | DUTY hien tai = %u\r\n",
+                               (u32)ctrl_bits, rd_duty0);
+                }
+            } else {
+                /* Dieu chinh DUTY kenh PWM_1 */
+                if (inc_en) {
+                    if (duty1 + STEP_DUTY <= period1) {
+                        duty1 += STEP_DUTY;
+                    } else {
+                        duty1 = period1;
+                    }
+                    updated = 1;
+                }
+                if (dec_en) {
+                    if (duty1 >= STEP_DUTY) {
+                        duty1 -= STEP_DUTY;
+                    } else {
+                        duty1 = 0U;
+                    }
+                    updated = 1;
+                }
+
+                Xil_Out32(PWM_BASE + REG_PWM1_DUTY, duty1);
+                uint32_t rd_duty1 = Xil_In32(PWM_BASE + REG_PWM1_DUTY);
+
+                if (led_ok) {
+                    XGpio_DiscreteWrite(&led_gpio, LED_GPIO_CHAN, (u32)(rd_duty1 & 0x0FU));
+                }
+
+                if (updated) {
+                    xil_printf("[PWM_1] SW=0x%02X | DUTY = 0x%08X (%u) / PERIOD = %u\r\n",
+                               (u32)ctrl_bits, rd_duty1, rd_duty1, period1);
+                } else {
+                    xil_printf("[CHON PWM_1] SW=0x%02X | DUTY hien tai = %u\r\n",
+                               (u32)ctrl_bits, rd_duty1);
+                }
+            }
+
+            prev_sw = ctrl_bits;
+            usleep(150000); /* Chong doi nhip khi gat Switch */
+        }
+    }
+
+    cleanup_platform();
+    return 0;
+}

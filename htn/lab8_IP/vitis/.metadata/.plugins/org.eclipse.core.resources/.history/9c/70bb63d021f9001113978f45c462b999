@@ -1,0 +1,134 @@
+/******************************************************************************
+* Copyright (C) 2009 - 2014 Xilinx, Inc.  All rights reserved.
+* SPDX-License-Identifier: MIT
+******************************************************************************/
+
+/*
+ * main.c: dieu khien Custom IP PWM_IP1 (2 kenh, 4 thanh ghi 32-bit) qua AXI4-Lite,
+ * nhap lieu qua AXI_UARTLITE_0 (9600 baud) va hien thi trang thai ra AXI_GPIO_0.
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xil_io.h"
+#include "xparameters.h"
+#include "xuartlite_l.h"
+#include "xgpio.h"
+
+#define PWM_BASE       XPAR_PWM_IP1_0_S00_AXI_BASEADDR
+#define UART_BASE      XPAR_AXI_UARTLITE_0_BASEADDR
+#define GPIO0_DEV      XPAR_AXI_GPIO_0_DEVICE_ID
+#define GPIO0_CHAN     1U
+
+/* Offset 4 thanh ghi 32-bit cua PWM_IP1_0 */
+#define REG_PWM0_PERIOD  0x00U
+#define REG_PWM0_DUTY    0x04U
+#define REG_PWM1_PERIOD  0x08U
+#define REG_PWM1_DUTY    0x0CU
+
+/* Doc so nguyen khong dau 32-bit (ho tro thap phan hoac hex 0x...) tu UART Terminal */
+uint32_t uart_read_u32(void) {
+    char buf[20];
+    int idx = 0;
+    u8 ch;
+
+    while (1) {
+        ch = XUartLite_RecvByte(UART_BASE);
+        if (ch == '\r' || ch == '\n') {
+            if (idx > 0) {
+                buf[idx] = '\0';
+                xil_printf("\r\n");
+                return (uint32_t)strtoul(buf, NULL, 0);
+            }
+        } else if ((ch == 8 || ch == 127) && idx > 0) {
+            idx--;
+            xil_printf("\b \b");
+        } else if (((ch >= '0' && ch <= '9') ||
+                    (ch >= 'a' && ch <= 'f') ||
+                    (ch >= 'A' && ch <= 'F') ||
+                    ch == 'x' || ch == 'X') && idx < 18) {
+            buf[idx++] = (char)ch;
+            XUartLite_SendByte(UART_BASE, ch);
+        }
+    }
+}
+
+/* Doc ky tu chon kenh PWM ('0' hoac '1') tu UART Terminal */
+char uart_read_ch(void) {
+    u8 ch;
+
+    while (1) {
+        ch = XUartLite_RecvByte(UART_BASE);
+        if (ch == '0' || ch == '1') {
+            XUartLite_SendByte(UART_BASE, ch);
+            xil_printf("\r\n");
+            return (char)ch;
+        }
+    }
+}
+
+int main(void) {
+    init_platform();
+
+    XGpio gpio0;
+    char ch;
+    uint32_t period, duty;
+
+    /* Khoi tao AXI_GPIO_0 kenh 1 lam ngo ra */
+    if (XGpio_Initialize(&gpio0, GPIO0_DEV) == XST_SUCCESS) {
+        XGpio_SetDataDirection(&gpio0, GPIO0_CHAN, 0x00000000U);
+        XGpio_DiscreteWrite(&gpio0, GPIO0_CHAN, 0x00000000U);
+    }
+
+    xil_printf("\r\n=== KIEM TRA IP PWM_IP1 2 KENH + UART + AXI_GPIO_0 ===\r\n");
+    xil_printf("PWM_BASE = 0x%08X | UART_BASE = 0x%08X\r\n",
+               (u32)PWM_BASE, (u32)UART_BASE);
+    xil_printf("Nhap so thap phan (vd: 1048576) hoac hex (vd: 0x00100000)\r\n");
+
+    /* Khoi tao gia tri mac dinh ban dau cho 2 kenh */
+    Xil_Out32(PWM_BASE + REG_PWM0_PERIOD, 0x00200000U); /* PWM_0: period */
+    Xil_Out32(PWM_BASE + REG_PWM0_DUTY,   0x00100000U); /* PWM_0: duty */
+    Xil_Out32(PWM_BASE + REG_PWM1_PERIOD, 0x00200000U); /* PWM_1: period */
+    Xil_Out32(PWM_BASE + REG_PWM1_DUTY,   0x00080000U); /* PWM_1: duty */
+
+    while (1) {
+        xil_printf("\r\nChon kenh PWM (0 hoac 1): ");
+        ch = uart_read_ch();
+
+        xil_printf("Nhap gia tri PERIOD (32-bit): ");
+        period = uart_read_u32();
+
+        xil_printf("Nhap gia tri DUTY (32-bit): ");
+        duty = uart_read_u32();
+
+        if (ch == '0') {
+            Xil_Out32(PWM_BASE + REG_PWM0_PERIOD, period);
+            Xil_Out32(PWM_BASE + REG_PWM0_DUTY,   duty);
+
+            uint32_t rd_period = Xil_In32(PWM_BASE + REG_PWM0_PERIOD);
+            uint32_t rd_duty   = Xil_In32(PWM_BASE + REG_PWM0_DUTY);
+
+            XGpio_DiscreteWrite(&gpio0, GPIO0_CHAN, (u32)(rd_duty & 0x0FU));
+
+            xil_printf(">> PWM_0: PERIOD = 0x%08X (%u), DUTY = 0x%08X (%u), GPIO0 = 0x%X\r\n",
+                       rd_period, rd_period, rd_duty, rd_duty, (u8)(rd_duty & 0x0FU));
+        } else {
+            Xil_Out32(PWM_BASE + REG_PWM1_PERIOD, period);
+            Xil_Out32(PWM_BASE + REG_PWM1_DUTY,   duty);
+
+            uint32_t rd_period = Xil_In32(PWM_BASE + REG_PWM1_PERIOD);
+            uint32_t rd_duty   = Xil_In32(PWM_BASE + REG_PWM1_DUTY);
+
+            XGpio_DiscreteWrite(&gpio0, GPIO0_CHAN, (u32)(rd_duty & 0x0FU));
+
+            xil_printf(">> PWM_1: PERIOD = 0x%08X (%u), DUTY = 0x%08X (%u), GPIO0 = 0x%X\r\n",
+                       rd_period, rd_period, rd_duty, rd_duty, (u8)(rd_duty & 0x0FU));
+        }
+    }
+
+    cleanup_platform();
+    return 0;
+}

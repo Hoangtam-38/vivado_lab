@@ -1,0 +1,114 @@
+/******************************************************************************
+* Copyright (C) 2009 - 2014 Xilinx, Inc.  All rights reserved.
+* SPDX-License-Identifier: MIT
+******************************************************************************/
+
+/*
+ * main.c: dieu khien Custom IP PWM_IP1 (2 kenh, 4 thanh ghi 32-bit) qua AXI4-Lite
+ * UARTLite cau hinh baud rate: 9600
+ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <stdint.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xparameters.h"
+#include "xuartlite_l.h"
+#include "pwm_ip1.h"
+
+#define PWM_BASE   XPAR_PWM_IP1_0_S00_AXI_BASEADDR
+#define UART_BASE  XPAR_AXI_UARTLITE_0_BASEADDR
+
+/* Doc so nguyen khong dau 32-bit (ho tro thap phan hoac hex 0x...) tu UART Terminal */
+uint32_t uart_read_u32(void) {
+    char buf[20];
+    int idx = 0;
+    u8 ch;
+
+    while (1) {
+        ch = XUartLite_RecvByte(UART_BASE);
+        if (ch == '\r' || ch == '\n') {
+            if (idx > 0) {
+                buf[idx] = '\0';
+                xil_printf("\r\n");
+                return (uint32_t)strtoul(buf, NULL, 0);
+            }
+        } else if ((ch == 8 || ch == 127) && idx > 0) {
+            idx--;
+            xil_printf("\b \b");
+        } else if (((ch >= '0' && ch <= '9') ||
+                    (ch >= 'a' && ch <= 'f') ||
+                    (ch >= 'A' && ch <= 'F') ||
+                    ch == 'x' || ch == 'X') && idx < 18) {
+            buf[idx++] = (char)ch;
+            XUartLite_SendByte(UART_BASE, ch);
+        }
+    }
+}
+
+/* Doc ky tu chon kenh PWM ('0' hoac '1') tu UART Terminal */
+char uart_read_ch(void) {
+    u8 ch;
+
+    while (1) {
+        ch = XUartLite_RecvByte(UART_BASE);
+        if (ch == '0' || ch == '1') {
+            XUartLite_SendByte(UART_BASE, ch);
+            xil_printf("\r\n");
+            return (char)ch;
+        }
+    }
+}
+
+int main(void) {
+    init_platform();
+
+    char ch;
+    uint32_t period, duty;
+
+    xil_printf("\r\n=== KIEM TRA IP PWM_IP1 2 KENH (4 THANH GHI AXI4-LITE) ===\r\n");
+    xil_printf("PWM_BASE = 0x%08X | UART_BASE = 0x%08X\r\n",
+               (u32)PWM_BASE, (u32)UART_BASE);
+    xil_printf("Nhap so thap phan (vd: 1048576) hoac hex (vd: 0x00100000)\r\n");
+
+    /* Khoi tao gia tri mac dinh ban dau cho 2 kenh */
+    PWM_IP1_mWriteReg(PWM_BASE, 0,  0x00200000U); /* PWM_0: period */
+    PWM_IP1_mWriteReg(PWM_BASE, 4,  0x00100000U); /* PWM_0: duty */
+    PWM_IP1_mWriteReg(PWM_BASE, 8,  0x00200000U); /* PWM_1: period */
+    PWM_IP1_mWriteReg(PWM_BASE, 12, 0x00080000U); /* PWM_1: duty */
+
+    while (1) {
+        xil_printf("\r\nChon kenh PWM (0 hoac 1): ");
+        ch = uart_read_ch();
+
+        xil_printf("Nhap gia tri PERIOD (32-bit): ");
+        period = uart_read_u32();
+
+        xil_printf("Nhap gia tri DUTY (32-bit): ");
+        duty = uart_read_u32();
+
+        if (ch == '0') {
+            PWM_IP1_mWriteReg(PWM_BASE, 0, period);
+            PWM_IP1_mWriteReg(PWM_BASE, 4, duty);
+
+            uint32_t rd_period = PWM_IP1_mReadReg(PWM_BASE, 0);
+            uint32_t rd_duty   = PWM_IP1_mReadReg(PWM_BASE, 4);
+
+            xil_printf(">> PWM_0: PERIOD = 0x%08X (%u), DUTY = 0x%08X (%u)\r\n",
+                       rd_period, rd_period, rd_duty, rd_duty);
+        } else {
+            PWM_IP1_mWriteReg(PWM_BASE, 8,  period);
+            PWM_IP1_mWriteReg(PWM_BASE, 12, duty);
+
+            uint32_t rd_period = PWM_IP1_mReadReg(PWM_BASE, 8);
+            uint32_t rd_duty   = PWM_IP1_mReadReg(PWM_BASE, 12);
+
+            xil_printf(">> PWM_1: PERIOD = 0x%08X (%u), DUTY = 0x%08X (%u)\r\n",
+                       rd_period, rd_period, rd_duty, rd_duty);
+        }
+    }
+
+    cleanup_platform();
+    return 0;
+}

@@ -1,0 +1,7 @@
+vhdl xil_defaultlib  \
+"../../../bd/design_1/ipshared/29e8/hdl/mul32_core.vhd" \
+"../../../bd/design_1/ipshared/29e8/hdl/mul32_ip_v1_0_S00_AXI.vhd" \
+"../../../bd/design_1/ipshared/29e8/hdl/mul32_ip_v1_0.vhd" \
+"../../../bd/design_1/ip/design_1_mul32_ip_0_0/sim/design_1_mul32_ip_0_0.vhd" \
+
+nosort

@@ -1,0 +1,6 @@
+vhdl xil_defaultlib  \
+"../../../bd/design_1/ipshared/eb22/hdl/led_ip_v1_0_S00_AXI.vhd" \
+"../../../bd/design_1/ipshared/eb22/hdl/led_ip_v1_0.vhd" \
+"../../../bd/design_1/ip/design_1_led_ip_0_2/sim/design_1_led_ip_0_2.vhd" \
+
+nosort

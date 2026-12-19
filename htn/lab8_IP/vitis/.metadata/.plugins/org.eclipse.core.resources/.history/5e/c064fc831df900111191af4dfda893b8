@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="ASCII"?>
+<sdkproject:SdkProject xmi:version="2.0" xmlns:xmi="http://www.omg.org/XMI" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sdkproject="http://www.xilinx.com/sdkproject" name="muldiv_ip" location="D:/bai_tap/TK_HTN/lab8_IP/vitis/muldiv_ip" platform="D:/bai_tap/TK_HTN/lab8_IP/vitis/muldiv_ip_wrapper/export/muldiv_ip_wrapper/muldiv_ip_wrapper.xpfm" platformUID="xilinx:arty-a7-35::0.0(custom)" systemProject="muldiv_ip_system" sysConfig="muldiv_ip_wrapper" runtime="cpp" cpu="standalone_microblaze_0" cpuInstance="microblaze_0" os="standalone" mssSignature="895d874a079ab02625d7f82dfaa3d431">
+  <configuration name="Debug" id="xilinx.gnu.mb.exe.debug.1839371576">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+    <lastBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <configuration name="Release" id="xilinx.gnu.mb.exe.release.581697654" dirty="true">
+    <configBuildOptions xsi:type="sdkproject:SdkOptions"/>
+  </configuration>
+  <template appTemplateName="hello_world"/>
+</sdkproject:SdkProject>

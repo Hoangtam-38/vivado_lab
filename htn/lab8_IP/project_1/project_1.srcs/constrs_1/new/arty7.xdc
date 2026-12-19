@@ -1,0 +1,8 @@
+set_property PACKAGE_PIN H5 [get_ports {LED_OUT_0[0]}]
+set_property PACKAGE_PIN J5 [get_ports {LED_OUT_0[1]}]
+set_property PACKAGE_PIN T10 [get_ports {LED_OUT_0[3]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {LED_OUT_0[3]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {LED_OUT_0[2]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {LED_OUT_0[1]}]
+set_property IOSTANDARD LVCMOS33 [get_ports {LED_OUT_0[0]}]
+set_property PACKAGE_PIN T9 [get_ports {LED_OUT_0[2]}]
