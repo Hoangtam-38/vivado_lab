@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="mul32_ip_tb_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="axi_vip_pkg" />
+            <top_module name="glbl" />
+            <top_module name="mul32_ip_tb" />
+            <top_module name="std" />
+            <top_module name="xil_common_vip_pkg" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="1,544.967 ns"></ZoomStartTime>
+      <ZoomEndTime time="1,604.168 ns"></ZoomEndTime>
+      <Cursor1Time time="1,003.306 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="197"></NameColumnWidth>
+      <ValueColumnWidth column_width="155"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="20" />
+   <wvobject fp_name="/mul32_ip_tb/aclk" type="logic">
+      <obj_property name="ElementShortName">aclk</obj_property>
+      <obj_property name="ObjectShortName">aclk</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/aresetn" type="logic">
+      <obj_property name="ElementShortName">aresetn</obj_property>
+      <obj_property name="ObjectShortName">aresetn</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/start" type="logic">
+      <obj_property name="ElementShortName">start</obj_property>
+      <obj_property name="ObjectShortName">start</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/a_in" type="array">
+      <obj_property name="ElementShortName">a_in[31:0]</obj_property>
+      <obj_property name="ObjectShortName">a_in[31:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/b_in" type="array">
+      <obj_property name="ElementShortName">b_in[31:0]</obj_property>
+      <obj_property name="ObjectShortName">b_in[31:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/prod_lo" type="array">
+      <obj_property name="ElementShortName">prod_lo[31:0]</obj_property>
+      <obj_property name="ObjectShortName">prod_lo[31:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/prod_hi" type="array">
+      <obj_property name="ElementShortName">prod_hi[31:0]</obj_property>
+      <obj_property name="ObjectShortName">prod_hi[31:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/done" type="logic">
+      <obj_property name="ElementShortName">done</obj_property>
+      <obj_property name="ObjectShortName">done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/busy" type="logic">
+      <obj_property name="ElementShortName">busy</obj_property>
+      <obj_property name="ObjectShortName">busy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/state" type="other">
+      <obj_property name="ElementShortName">state</obj_property>
+      <obj_property name="ObjectShortName">state</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/DUT/design_1_i/mul32_ip_0/U0/mul32_ip_v1_0_S00_AXI_inst/u_mul32_core/count" type="array">
+      <obj_property name="ElementShortName">count[5:0]</obj_property>
+      <obj_property name="ObjectShortName">count[5:0]</obj_property>
+      <obj_property name="Radix">SIGNEDDECRADIX</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/prot" type="array">
+      <obj_property name="ElementShortName">prot[2:0]</obj_property>
+      <obj_property name="ObjectShortName">prot[2:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/resp" type="array">
+      <obj_property name="ElementShortName">resp[1:0]</obj_property>
+      <obj_property name="ObjectShortName">resp[1:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/BASE_ADDR" type="array">
+      <obj_property name="ElementShortName">BASE_ADDR[63:0]</obj_property>
+      <obj_property name="ObjectShortName">BASE_ADDR[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_A" type="array">
+      <obj_property name="ElementShortName">REG_A[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_A[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_B" type="array">
+      <obj_property name="ElementShortName">REG_B[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_B[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_CTRL" type="array">
+      <obj_property name="ElementShortName">REG_CTRL[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_CTRL[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_PROD_LO" type="array">
+      <obj_property name="ElementShortName">REG_PROD_LO[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_PROD_LO[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_PROD_HI" type="array">
+      <obj_property name="ElementShortName">REG_PROD_HI[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_PROD_HI[63:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/mul32_ip_tb/REG_STATUS" type="array">
+      <obj_property name="ElementShortName">REG_STATUS[63:0]</obj_property>
+      <obj_property name="ObjectShortName">REG_STATUS[63:0]</obj_property>
+   </wvobject>
+</wave_config>

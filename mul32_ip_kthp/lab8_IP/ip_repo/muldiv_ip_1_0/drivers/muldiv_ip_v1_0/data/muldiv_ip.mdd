@@ -1,0 +1,10 @@
+
+
+OPTION psf_version = 2.1;
+
+BEGIN DRIVER muldiv_ip
+	OPTION supported_peripherals = (muldiv_ip);
+	OPTION copyfiles = all;
+	OPTION VERSION = 1.0;
+	OPTION NAME = muldiv_ip;
+END DRIVER

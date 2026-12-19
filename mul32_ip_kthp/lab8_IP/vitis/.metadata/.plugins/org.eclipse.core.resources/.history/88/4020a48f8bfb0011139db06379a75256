@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <stdint.h>
+#include "platform.h"
+#include "xil_printf.h"
+#include "xil_io.h"
+#include "xparameters.h"
+
+/*
+ * Kiem tra ten macro BASEADDR trong xparameters.h
+ * Thuong la XPAR_MUL32_IP_0_S00_AXI_BASEADDR
+ */
+#ifndef XPAR_MUL32_IP_0_S00_AXI_BASEADDR
+#define MUL32_BASEADDR  XPAR_MUL32_IP_0_BASEADDR
+#else
+#define MUL32_BASEADDR  XPAR_MUL32_IP_0_S00_AXI_BASEADDR
+#endif
+
+/* Offset 6 thanh ghi cua mul32_ip */
+#define REG_A_OFFSET        0x00U   // slv_reg0: Toan hang A (32-bit)
+#define REG_B_OFFSET        0x04U   // slv_reg1: Toan hang B (32-bit)
+#define REG_CTRL_OFFSET     0x08U   // slv_reg2: bit 0 = START
+#define REG_PROD_LO_OFFSET  0x0CU   // P[31:0]
+#define REG_PROD_HI_OFFSET  0x10U   // P[63:32]
+#define REG_STATUS_OFFSET   0x14U   // bit 0 = DONE, bit 1 = BUSY
+
+/* Ham thuc hien 1 phep nhan 32x32 -> 64 bit qua phan cung mul32_ip */
+static int mul32_hw(uint32_t a, uint32_t b, uint32_t *hi, uint32_t *lo)
+{
+    uint32_t status = 0;
+    uint32_t timeout = 100000;
+
+    // 1. Ghi 2 toan hang A va B
+    Xil_Out32(MUL32_BASEADDR + REG_A_OFFSET, a);
+    Xil_Out32(MUL32_BASEADDR + REG_B_OFFSET, b);
+
+    // 2. Xung START: 0 -> 1
+    Xil_Out32(MUL32_BASEADDR + REG_CTRL_OFFSET, 0x0U);
+    Xil_Out32(MUL32_BASEADDR + REG_CTRL_OFFSET, 0x1U);
+
+    // 3. Cho co DONE (bit 0 cua REG_STATUS = 1)
+    do {
+        status = Xil_In32(MUL32_BASEADDR + REG_STATUS_OFFSET);
+        if (--timeout == 0) {
+            Xil_Out32(MUL32_BASEADDR + REG_CTRL_OFFSET, 0x0U);
+            return -1; // Timeout
+        }
+    } while ((status & 0x1U) == 0U);
+
+    // 4. Doc ket qua 64-bit
+    *lo = Xil_In32(MUL32_BASEADDR + REG_PROD_LO_OFFSET);
+    *hi = Xil_In32(MUL32_BASEADDR + REG_PROD_HI_OFFSET);
+
+    // 5. Ha START ve 0 de dua FSM ve S_IDLE cho lan nhan tiep theo
+    Xil_Out32(MUL32_BASEADDR + REG_CTRL_OFFSET, 0x0U);
+
+    return 0;
+}
+
+static void run_test_case(const char *name, uint32_t a, uint32_t b)
+{
+    uint32_t hw_hi = 0, hw_lo = 0;
+    uint64_t hw_prod, exp_prod;
+    int ret;
+
+    exp_prod = (uint64_t)a * (uint64_t)b;
+    ret = mul32_hw(a, b, &hw_hi, &hw_lo);
+    hw_prod = ((uint64_t)hw_hi << 32) | (uint64_t)hw_lo;
+
+    if (ret != 0) {
+        xil_printf("[FAIL] %s: TIMEOUT! A=0x%08X, B=0x%08X\r\n", name, a, b);
+    } else if (hw_prod == exp_prod) {
+        xil_printf("[PASS] %s: 0x%08X * 0x%08X = 0x%08X%08X\r\n",
+                   name, a, b, hw_hi, hw_lo);
+    } else {
+        uint32_t exp_hi = (uint32_t)(exp_prod >> 32);
+        uint32_t exp_lo = (uint32_t)(exp_prod & 0xFFFFFFFFU);
+        xil_printf("[FAIL] %s: HW=0x%08X%08X != EXP=0x%08X%08X\r\n",
+                   name, hw_hi, hw_lo, exp_hi, exp_lo);
+    }
+}
+
+int main()
+{
+    init_platform();
+
+    xil_printf("\r\n=== KIEM TRA PHAN CUNG MUL32_IP TREN ARTY A7-35T ===\r\n");
+    xil_printf("MUL32_BASEADDR = 0x%08X\r\n\r\n", MUL32_BASEADDR);
+
+    run_test_case("Case 1 (Nhan voi 0)     ", 0U,           123456U);
+    run_test_case("Case 2 (Nhan voi 1)     ", 1U,           0xABCD1234U);
+    run_test_case("Case 3 (So nho 32-bit)  ", 1000U,        2000U);
+    run_test_case("Case 4 (Tran sang 64b)  ", 0x10000000U,  16U);
+    run_test_case("Case 5 (Max x Max)      ", 0xFFFFFFFFU,  0xFFFFFFFFU);
+    run_test_case("Case 6 (So ngau nhien)  ", 0x12345678U,  0x9ABCDEF0U);
+
+    xil_printf("\r\n=== HOAN THANH KIEM TRA ===\r\n");
+
+    cleanup_platform();
+    return 0;
+}

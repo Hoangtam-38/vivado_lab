@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;addsub_ip/src/helloworld.c&apos; to &apos;addsub_ip.c&apos;" description="Rename resource &apos;helloworld.c&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/helloworld.c" name="addsub_ip.c" stamp="1797333592711" updateReferences="true"/>
+</session>

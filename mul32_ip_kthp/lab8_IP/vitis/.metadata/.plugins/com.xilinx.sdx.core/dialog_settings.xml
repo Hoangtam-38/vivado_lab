@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<item key="sdx.custom.platform.repository.locations" value="D:\bai_tap\TK_HTN\lab8_IP\vitis\led_ip_wrapper\export\led_ip_wrapper;D:\bai_tap\TK_HTN\lab8_IP\vitis\addsub_ip_wrapper\export\addsub_ip_wrapper;D:\bai_tap\TK_HTN\lab8_IP\vitis\muldiv_ip_wrapper\export\muldiv_ip_wrapper;D:\bai_tap\TK_HTN\lab8_IP\vitis\pwm_ip_wrapper\export\pwm_ip_wrapper;D:\bai_tap\TK_HTN\lab8_IP\vitis\mul_ip_wrapper\export\mul_ip_wrapper"/>
+</section>
