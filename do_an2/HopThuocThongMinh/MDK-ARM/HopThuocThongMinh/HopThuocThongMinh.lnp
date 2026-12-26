@@ -1,0 +1,25 @@
+--cpu Cortex-M3
+"hopthuocthongminh\startup_stm32f103xb.o"
+"hopthuocthongminh\i2c-lcd.o"
+"hopthuocthongminh\main.o"
+"hopthuocthongminh\stm32f1xx_it.o"
+"hopthuocthongminh\stm32f1xx_hal_msp.o"
+"hopthuocthongminh\stm32f1xx_hal_gpio_ex.o"
+"hopthuocthongminh\stm32f1xx_hal_i2c.o"
+"hopthuocthongminh\stm32f1xx_hal.o"
+"hopthuocthongminh\stm32f1xx_hal_rcc.o"
+"hopthuocthongminh\stm32f1xx_hal_rcc_ex.o"
+"hopthuocthongminh\stm32f1xx_hal_gpio.o"
+"hopthuocthongminh\stm32f1xx_hal_dma.o"
+"hopthuocthongminh\stm32f1xx_hal_cortex.o"
+"hopthuocthongminh\stm32f1xx_hal_pwr.o"
+"hopthuocthongminh\stm32f1xx_hal_flash.o"
+"hopthuocthongminh\stm32f1xx_hal_flash_ex.o"
+"hopthuocthongminh\stm32f1xx_hal_exti.o"
+"hopthuocthongminh\stm32f1xx_hal_tim.o"
+"hopthuocthongminh\stm32f1xx_hal_tim_ex.o"
+"hopthuocthongminh\system_stm32f1xx.o"
+--strict --scatter "HopThuocThongMinh\HopThuocThongMinh.sct"
+--summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
+--info sizes --info totals --info unused --info veneers
+--list "HopThuocThongMinh.map" -o HopThuocThongMinh\HopThuocThongMinh.axf
