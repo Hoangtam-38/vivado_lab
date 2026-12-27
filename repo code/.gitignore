@@ -1,7 +1,0 @@
-*.wdb
-*.sim/
-*.runs/
-*.cache/
-.Xil/
-*.jou
-*.log
