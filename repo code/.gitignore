@@ -5,5 +5,3 @@
 .Xil/
 *.jou
 *.log
-*.zip
-repo code/stm32f103-device-examples-master.zip
